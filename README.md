@@ -12,28 +12,17 @@ Each feature on its own:
 
 ## Why it exists
 
-**JSON Schema Visualizer/Editor** (JetBrains Marketplace id 23554), 3,340
-downloads, paid, vendor Syncro Soft -- confirmed independently by two
-separate investigations. Real, verbatim reviewer complaints:
-
-- *"the plugin seems not to be able to resolve the references via an
-  internal database but tries to download them from the URI used as ID.
-  This makes references unusable in local development."* (2024-09-05,
-  with a link to a JetBrains YouTrack issue confirming the underlying bug
-  on the platform side too)
-- *"Activates if you figure out the file extension it triggers on... the
-  plugin randomly recognizes JSON schemas"* -- broken file detection
-- *"when the schema holds a reference to another type or element, this
-  element is just referenced... not appended to the graph. This makes
-  this plugin more of a JSON viewer, not a full JSON schema
-  visualizer."*
+In a JSON Schema split across files, `$ref` is how types point at each
+other. In local development those references have to resolve against files
+on disk, not by downloading the URI used as the schema ID, which may not
+exist or may not be reachable. This plugin adds Ctrl+Click
+go-to-definition for `$ref` values, resolved entirely against local files.
 
 ## Why built this way
 
-- **Not the full visual diagram editor** -- out of scope for a v1 (the
-  competitor doesn't reliably deliver it either, per the third complaint
-  above). Instead: real local `$ref` resolution and go-to-definition
-  navigation, which attacks the two central complaints directly.
+- **Not a full visual diagram editor**: out of scope for a v1. Instead:
+  real local `$ref` resolution and go-to-definition navigation, the two
+  things that matter most when a schema is split across files.
 - **Never touches the network.** `JsonRefReference.resolveLocalFile` only
   ever walks `VfsUtilCore.findRelativeFile` relative to the referencing
   file's own directory. An `http(s)://` `$ref` simply shows as
